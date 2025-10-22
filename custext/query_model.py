@@ -10,7 +10,7 @@ from datasets import load_dataset
 from dotenv import load_dotenv
 
 load_dotenv()
-logger = logging.getLogger(__name__)
+
 
 enquiry_api_key = os.getenv("Enquiry_model_api_key")
 enquiry_url = os.getenv("Enquiry_model_url")
@@ -72,14 +72,13 @@ def query_model_with_history(history, user_input, model, temperature=1.0):
         return history, assistant_reply
 
     except Exception as e:
-        print(f"请求出错: {e}")
-        logger.info(f"请求出错: {e}")
+        logging.warning(f"请求出错: {e}")
         return history, None
 
 
 def test_model(user_input, model, temperature=1.0):
     try:
-        response = client.chat.completions.create(
+        response = client2.chat.completions.create(
             model=model,
             messages=[
                 {"role": "system", "content": "你是一个 helpful 的助手。"},
@@ -94,8 +93,7 @@ def test_model(user_input, model, temperature=1.0):
         return assistant_reply
 
     except Exception as e:
-        print(f"请求出错: {e}")
-        logger.info(f"请求出错: {e}")
+        logging.warning(f"请求出错: {e}")
         return None
 
 
@@ -109,5 +107,5 @@ def query_model(protected_query, current_query, correct_answer, chat_history, co
         if test_response.strip() == "1" or test_response.strip() == "0":
             return chat_history, test_response
     except Exception as e:
-        logger.info(f"返回内容不符合预期,内容为:{test_response}")
+        logging.warning(f"返回内容不符合预期,内容为:{test_response}")
         return chat_history, None

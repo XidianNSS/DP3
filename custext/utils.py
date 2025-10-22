@@ -10,7 +10,7 @@ import string
 parser = get_parser()
 args = parser.parse_args()
 
-logger = logging.getLogger(__name__)
+
 
 
 def load_local_stopwords(file_path):
@@ -169,31 +169,27 @@ def is_number(s):
     return False
 
 
-def generate_new_sentence(sentence, sim_word_dict, p_dict, save_stop_words):
+def generate_new_sentence_custext(sentence, sim_word_dict, p_dict, save_stop_words):
     punct = list(string.punctuation)
     stop_words = load_local_stopwords("./nltk_data/corpora/stopwords/english")
 
-    new_sentence = []
-
-    for i in trange(len(sentence)):
-        record = sentence[i].split()
-        new_record = []
-        for word in record:
-            is_single_letter = len(word) == 1 and word.isalpha()  # 单个字母
-            is_num = is_number(word)  # 数字
-            if is_num or is_single_letter:
+    record = sentence.split()
+    new_record = []
+    for word in record:
+        is_single_letter = len(word) == 1 and word.isalpha()  # 单个字母
+        is_num = is_number(word)  # 数字
+        if is_num or is_single_letter:
+            keep_original = True
+        else:
+            keep_original = save_stop_words and (word in stop_words)
+            if word in punct or word not in sim_word_dict:
                 keep_original = True
-            else:
-                keep_original = save_stop_words and (word in stop_words)
-                if word in punct or word not in sim_word_dict:
-                    keep_original = True
 
-            if keep_original:
-                new_record.append(word)
-            else:
-                p = p_dict[word]
-                new_word = np.random.choice(sim_word_dict[word], 1, p=p)[0]
-                new_record.append(new_word)
-        new_sentence.append(" ".join(new_record))
+        if keep_original:
+            new_record.append(word)
+        else:
+            p = p_dict[word]
+            new_word = np.random.choice(sim_word_dict[word], 1, p=p)[0]
+            new_record.append(new_word)
     # 返回字符串形式
-    return " ".join(new_sentence)
+    return " ".join(new_record)
