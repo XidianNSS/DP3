@@ -6,6 +6,7 @@ import os
 import datetime
 from tools import *
 from tqdm import tqdm
+import random
 
 parser = get_parser()
 args = parser.parse_args()
@@ -22,11 +23,15 @@ logging.basicConfig(
     ]
 )
 logger = logging.getLogger(__name__)
-result_dict = {}
 
 if __name__ == "__main__":
+    random.seed(args.seed)
+    np.random.seed(args.seed)
     torch.manual_seed(args.seed)
     torch.cuda.manual_seed(args.seed)
+
+    global result_dict
+    result_dict = {}
 
     # 先为每个词做近义词映射
     if os.path.exists(
