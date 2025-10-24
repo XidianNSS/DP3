@@ -1,11 +1,6 @@
-import json
-from typing import List, Dict
+from typing import Dict
 from query_model import *
-import re
-import logging
-from args import *
 from utils import *
-import main
 
 parser = get_parser()
 args = parser.parse_args()

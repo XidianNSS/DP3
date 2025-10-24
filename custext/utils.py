@@ -1,10 +1,8 @@
-from args import *
-import logging
+from inferdpt.args import *
 import torch
 import json
 import numpy as np
-import re
-from tqdm import tqdm, trange
+from tqdm import trange
 import string
 
 parser = get_parser()
