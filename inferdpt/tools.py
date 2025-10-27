@@ -24,6 +24,7 @@ def run_dialogue_test(data: Dict, token_to_vector_dict, sorted_distance_data, de
     history = data["history"]
     round = data["round"]
     idx = data["id"]
+    task = data["task"]
     list_count = []
     chat_history = init_chat()
     for i in range(round):
@@ -37,7 +38,7 @@ def run_dialogue_test(data: Dict, token_to_vector_dict, sorted_distance_data, de
                                            sorted_distance_data, delta_f_new)
 
         chat_history, result = query_model(protected_query, current_query, correct_answer, chat_history,
-                                           context_history)
+                                           context_history, task)
         list_count.append(result)
 
     result_dict[idx] = list_count

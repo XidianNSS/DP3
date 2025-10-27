@@ -11,7 +11,6 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-
 enquiry_api_key = os.getenv("Enquiry_model_api_key")
 enquiry_url = os.getenv("Enquiry_model_url")
 enquiry_name = os.getenv("Enquiry_model_name")
@@ -33,7 +32,7 @@ def init_chat(system_prompt="You are a helpful assistant."):
     return [{"role": "system", "content": system_prompt}]
 
 
-def make_query_prompt(protected_query) -> str:
+def GR_AND_MR_prompt(protected_query) -> str:
     return f""""
     Can you answer this question for me?
     If there is a definitive answer, return a final conclusive sentence; if there is no definitive answer, return a final analytical conclusion.
@@ -97,8 +96,12 @@ def test_model(user_input, model, temperature=1.0):
         return None
 
 
-def query_model(protected_query, current_query, correct_answer, chat_history, context_history=None):
-    query_prompt = make_query_prompt(protected_query)
+def query_model(protected_query, current_query, correct_answer, chat_history, context_history=None, task=""):
+    global query_prompt
+    query_prompt = ""
+    if task == "GR" or task == "MR":
+        query_prompt = GR_AND_MR_prompt(protected_query)
+
     chat_history, query_response = query_model_with_history(chat_history, query_prompt, enquiry_name)
 
     test_prompt = make_test_prompt(current_query, correct_answer, context_history, query_response)

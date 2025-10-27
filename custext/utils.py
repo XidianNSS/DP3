@@ -1,4 +1,4 @@
-from inferdpt.args import *
+from args import *
 import torch
 import json
 import numpy as np
@@ -18,7 +18,7 @@ def load_local_stopwords(file_path):
 
 def get_customized_mapping():
     unique_words = set()
-    with open(f"./data/{args.dataset}.jsonl", 'r', encoding='utf-8') as f:
+    with open(f"./data/{args.dataset}(GR_MR).jsonl", 'r', encoding='utf-8') as f:
         for line in f:
             data = json.loads(line.strip())
             history = data.get('history', [])

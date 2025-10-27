@@ -48,10 +48,10 @@ if __name__ == "__main__":
     else:
         sim_word_dict, p_dict = get_customized_mapping()
 
-    with open(f"./data/{args.dataset}.jsonl", 'r', encoding='utf-8') as f:
+    with open(f"./data/{args.dataset}(GR_MR).jsonl", 'r', encoding='utf-8') as f:
         total_lines = sum(1 for _ in f)
 
-    with open(f"./data/{args.dataset}.jsonl", 'r', encoding='utf-8') as f:
+    with open(f"./data/{args.dataset}(GR_MR).jsonl", 'r', encoding='utf-8') as f:
         for line in tqdm(f, total=total_lines, desc="处理数据"):
             data = json.loads(line)
             run_dialogue_test(data, sim_word_dict, p_dict, result_dict)

@@ -29,6 +29,7 @@ def run_dialogue_test(data: Dict, result_dict, contents):
     history = data["history"]
     round = data["round"]
     idx = data["id"]
+    task = data["task"]
     list_count = []
     chat_history = init_chat()
     for i in range(round):
@@ -41,6 +42,6 @@ def run_dialogue_test(data: Dict, result_dict, contents):
         protected_query = generate_new_sentence(current_query, contents)
 
         chat_history, result = query_model(protected_query, current_query, correct_answer, chat_history,
-                                           context_history)
+                                           context_history, task)
         list_count.append(result)
-    result_dict["idx"] = list_count
+    result_dict[idx] = list_count
