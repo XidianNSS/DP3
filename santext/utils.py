@@ -13,10 +13,10 @@ import random
 from scipy.special import softmax
 from sklearn.metrics.pairwise import cosine_similarity, euclidean_distances, manhattan_distances
 from collections import Counter
+from copy import deepcopy
 
 parser = get_parser()
 args = parser.parse_args()
-
 
 
 def SanText_plus_init(prob_matrix_init, word2id_init, sword2id_init, all_words_init, p_init, tokenizer_init):
@@ -96,15 +96,53 @@ def word_normalize(text):
     return unicodedata.normalize('NFD', text)
 
 
+def is_number(s):
+    try:
+        float(s)
+        return True
+    except ValueError:
+        pass
+    try:
+        import unicodedata
+        unicodedata.numeric(s)
+        return True
+    except (TypeError, ValueError):
+        pass
+    return False
+
+
 def generate_new_sentence(sentence: str, contents) -> str:
     if args.method == "SanText":
         args.sensitive_word_percentage = 1.0
     tokenizer = English()
     vocab = count_sentence_tokens(sentence)
 
-    sensitive_word_count = int(args.sensitive_word_percentage * len(vocab))
-    words = [key for key, _ in vocab.most_common()]
-    sensitive_words = words[-sensitive_word_count - 1:]
+    def is_filtered(word):
+        if is_number(word) or (len(word) == 1 and word.isalpha()):
+            return True
+        else:
+            return False
+
+    filtered_words = [word for word in vocab if not is_filtered(word)]
+
+    # sensitive_word_count = int(args.sensitive_word_percentage * len(vocab))
+    # words = [key for key, _ in vocab.most_common()]
+    # sensitive_words = words[-sensitive_word_count - 1:]
+    #
+    # sensitive_words2id = {word: k for k, word in enumerate(sensitive_words)}
+    sorted_filtered_words = [word for word, _ in sorted(
+        [(w, vocab[w]) for w in filtered_words],
+        key=lambda x: x[1],
+        reverse=True
+    )]
+    filtered_vocab_size = len(sorted_filtered_words)
+    sensitive_word_count = int(args.sensitive_word_percentage * filtered_vocab_size)
+
+    sensitive_word_count = max(0, sensitive_word_count)
+    if sensitive_word_count == 0:
+        sensitive_words = []
+    else:
+        sensitive_words = sorted_filtered_words[-sensitive_word_count:]
 
     sensitive_words2id = {word: k for k, word in enumerate(sensitive_words)}
 
@@ -115,30 +153,7 @@ def generate_new_sentence(sentence: str, contents) -> str:
     sword2id = {}
     sensitive_count = 0
     all_count = 0
-    # if args.embedding_type == "glove":
-    #     num_lines = sum(1 for _ in open(args.word_embedding_path))
-    #     logging.info("Loading Word Embedding File: %s" % args.word_embedding_path)
-    #
-    #     with open(args.word_embedding_path) as f:
-    #         # Skip first line if of form count/dim.
-    #         line = f.readline().rstrip().split(' ')
-    #         if len(line) != 2:
-    #             f.seek(0)
-    #         for row in tqdm(f, total=num_lines - 1):
-    #             content = row.rstrip().split(' ')
-    #             cur_word = word_normalize(content[0])
-    #             if cur_word in vocab and cur_word not in word2id:
-    #                 word2id[cur_word] = all_count
-    #                 all_count += 1
-    #                 emb = [float(i) for i in content[1:]]
-    #                 all_word_embed.append(emb)
-    #                 if cur_word in sensitive_words2id:
-    #                     sword2id[cur_word] = sensitive_count
-    #                     sensitive_count += 1
-    #                     sensitive_word_embed.append(emb)
-    #             assert len(word2id) == len(all_word_embed)
-    #             assert len(sword2id) == len(sensitive_word_embed)
-    #         f.close()
+
     for word in vocab:
         if word not in word2id and word in contents:
             word2id[word] = all_count
@@ -159,7 +174,7 @@ def generate_new_sentence(sentence: str, contents) -> str:
 
     doc = [token.text for token in tokenizer(sentence)]
 
-    SanText_plus_init(prob_matrix, word2id, sword2id, words, args.p, tokenizer)
+    SanText_plus_init(prob_matrix, word2id, sword2id, sorted_filtered_words, args.p, tokenizer)
 
     new_sentence = SanText_plus(doc)
 

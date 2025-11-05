@@ -25,7 +25,7 @@ def accuracy_count(result_dict):
     return
 
 
-def run_dialogue_test(data: Dict, result_dict):
+def run_dialogue_test(data: Dict, result_dict, cape):
     history = data["history"]
     round = data["round"]
     idx = data["id"]
@@ -39,9 +39,10 @@ def run_dialogue_test(data: Dict, result_dict):
         # 之前的轮次的上下文
         context_history = history[:i]
 
-        protected_query = cape_perturbation(current_query)
+        protected_query = cape.perturb_text(current_query)
 
         chat_history, result = query_model(protected_query, current_query, correct_answer, chat_history,
                                            context_history, task)
         list_count.append(result)
+    print(list_count)
     result_dict["idx"] = list_count

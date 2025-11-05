@@ -51,6 +51,7 @@ def generate_tasks(n_vectors):
             # 逐一生成结果，而非一次性返回所有结果
             yield (i, j)
 
+
 def add_laplace_noise_to_vector(vector, epsilon, delta_f_new):
     vector = np.asarray(vector, dtype=np.longdouble)
 
@@ -67,6 +68,8 @@ def add_laplace_noise_to_vector(vector, epsilon, delta_f_new):
         noise = np.random.laplace(0, beta_values[dim])
         noisy_vector[dim] = vector[dim] + noise
     return noisy_vector.astype(float)
+
+
 def create_vocab_candidates(delta_f_new=None):
     if not os.path.exists(f'./inferdpt/data/sorted_cl100_embeddings.json'):
         with open("./embeddings/cl100_embeddings.json", 'r') as f:
@@ -159,8 +162,22 @@ def create_vocab_candidates(delta_f_new=None):
                 delta_f_new = np.array(json.load(f))
 
 
-def perturb_sentence(sentence, epsilon, token_to_vector_dict, sorted_distance_data, delta_f_new):
+def is_number(s):
+    try:
+        float(s)
+        return True
+    except ValueError:
+        pass
+    try:
+        import unicodedata
+        unicodedata.numeric(s)
+        return True
+    except (TypeError, ValueError):
+        pass
+    return False
 
+
+def perturb_sentence(sentence, epsilon, token_to_vector_dict, sorted_distance_data, delta_f_new):
     enc = tiktoken.encoding_for_model('gpt-4')
     tokens_b = enc.encode(sentence)
     tokens = [(enc.decode_single_token_bytes(t)).decode('Latin-1') for t in tokens_b]
@@ -169,16 +186,20 @@ def perturb_sentence(sentence, epsilon, token_to_vector_dict, sorted_distance_da
     exp_factor = epsilon / (2 * Delta_u)
 
     for origin_token in tokens:
-        # 处理数字（保持原逻辑）
-        if origin_token.isnumeric():
-            new_tokens.append(origin_token)
-            continue
-
         # 处理空格前缀（保持原逻辑）
         if origin_token[0] == ' ':
             processed_token = origin_token[1:]
         else:
             processed_token = origin_token
+
+        # 处理数字（保持原逻辑）
+        if is_number(origin_token):
+            new_tokens.append(origin_token)
+            continue
+
+        if len(origin_token) == 1 or origin_token.isalpha():
+            new_tokens.append(origin_token)
+            continue
 
         # 获取词向量（保持原逻辑）
         origin_embed = token_to_vector_dict.get(processed_token, None)
@@ -217,7 +238,7 @@ def perturb_sentence(sentence, epsilon, token_to_vector_dict, sorted_distance_da
         else:
             new_tokens.append(selected_token)
 
-        return ' '.join(new_tokens)
+    return ' '.join(new_tokens)
 
 
 def add_laplace_noise_to_vector2(vector, epsilon, delta_f_new=None):

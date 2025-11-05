@@ -36,6 +36,7 @@ def run_dialogue_test(data: Dict, token_to_vector_dict, sorted_distance_data, de
 
         protected_query = perturb_sentence(current_query, epsilon, token_to_vector_dict,
                                            sorted_distance_data, delta_f_new)
+        print(protected_query)
 
         chat_history, result = query_model(protected_query, current_query, correct_answer, chat_history,
                                            context_history, task)

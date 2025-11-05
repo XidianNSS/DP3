@@ -11,9 +11,9 @@ from tqdm import tqdm
 parser = get_parser()
 args = parser.parse_args()
 
-os.makedirs(f"log/{args.methods}", exist_ok=True)
+os.makedirs(f"log/{args.method}", exist_ok=True)
 
-log_filename = f"log/{args.methods}/{args.methods}_{args.dataset}_{args.eps}_{datetime.datetime.now().strftime('%Y-%m-%d %H-%M-%S')}.txt"
+log_filename = f"log/{args.method}/{args.method}_{args.dataset}_{args.eps}_{datetime.datetime.now().strftime('%Y-%m-%d %H-%M-%S')}.txt"
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(levelname)s - %(message)s',
@@ -28,7 +28,7 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 
 logging.info(f"-------------参数配置--------------------")
 logging.info(
-    f"method:{args.methods}, dataset:{args.dataset}, epsilon:{args.eps}")
+    f"method:{args.method}, dataset:{args.dataset}, epsilon:{args.eps}")
 
 global result_dict
 
@@ -39,12 +39,19 @@ if __name__ == "__main__":
     torch.cuda.manual_seed(args.seed)
     result_dict = {}
 
-    with open(f"./data/{args.dataset}.jsonl", 'r', encoding='utf-8') as f:
+    with open(f"./data/{args.dataset}(GR_MR).jsonl", 'r', encoding='utf-8') as f:
         total_lines = sum(1 for _ in f)
 
-    with open(f"./data/{args.dataset}.jsonl", 'r', encoding='utf-8') as f:
+    with open(f"./data/{args.dataset}(GR_MR).jsonl", 'r', encoding='utf-8') as f:
+        cape = CAPE(
+            model_name="bert-base-uncased",
+            lambda_L=0.5,
+            lambda_D=1.0,
+            num_buckets=50,
+            epsilon=args.eps
+        )
         for line in tqdm(f, total=total_lines, desc="处理数据"):
             data = json.loads(line)
-            run_dialogue_test(data, result_dict)
+            run_dialogue_test(data, result_dict,cape)
 
     accuracy_count(result_dict)

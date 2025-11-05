@@ -1,0 +1,47 @@
+from typing import Dict
+from query_model import *
+from utils import *
+
+parser = get_parser()
+args = parser.parse_args()
+
+
+def accuracy_count(result_dict):
+    right_count = 0
+    total = 0
+    for key, value in result_dict.items():
+        for item in value:
+            if item == "1":
+                right_count += 1
+            total += 1
+    logging.info(f"最终正确回答次数为：{right_count}")
+    logging.info(f"最终回答总的次数为：{total}")
+    logging.info(f"最终准确率为：{(right_count / total) * 100:.2f}%")
+    return
+
+
+def run_dialogue_test(data: Dict, result_dict):
+    history = data["history"]
+    round = data["round"]
+    idx = data["id"]
+    task = data["task"]
+    list_count = []
+    chat_history = init_chat()
+    query_table = {}
+    for i in range(round):
+        # 当前轮次问询
+        current_query = history[i]["user"]
+        correct_answer = history[i]["bot"]
+        # 之前的轮次的上下文
+        context_history = history[:i]
+
+        protected_query, query_table = generate_perturbed_sentence(current_query, args.alpha_t, args.eps, query_table)
+
+        print(protected_query)
+        print(query_table)
+
+        chat_history, result = query_model(protected_query, current_query, correct_answer, chat_history,
+                                           context_history, task)
+        list_count.append(result)
+    print(list_count)
+    result_dict[idx] = list_count

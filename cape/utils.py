@@ -20,8 +20,8 @@ class CAPE:
                  ):
         """初始化CAPE机制"""
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        self.tokenizer = AutoTokenizer.from_pretrained(model_name, cache_dir="./cache")
-        self.model = AutoModelForMaskedLM.from_pretrained(model_name, cache_dir="./cache")  # 使用带LM头的模型
+        self.tokenizer = AutoTokenizer.from_pretrained(model_name, cache_dir="./cache", tokenize_parallel=False)
+        self.model = AutoModelForMaskedLM.from_pretrained(model_name, cache_dir="./cache")
         self.model.to(self.device)
         self.model.eval()
 
@@ -35,7 +35,7 @@ class CAPE:
 
         # 校准logits裁剪边界
         self.logit_clip_bound = self._calibrate_logit_bound(calibration_samples)
-        self.bucket_boundaries = None  # 动态计算，不再预定义
+        self.bucket_boundaries = None
 
         # 受保护token设置（与原文一致：179个NLTK停用词+32个标点）
         self.protected_tokens = set(
@@ -201,7 +201,9 @@ class CAPE:
                 continue
 
             # 判断是否为受保护词
-            is_protected = pure_word.lower() in self.protected_tokens
+            is_num = is_number(word)
+            is_single_letter = (len(word) == 1) and word.isalpha()
+            is_protected = pure_word.lower() in self.protected_tokens or is_num or is_single_letter
 
             # 获取该单词的子词
             word_subtokens = self.tokenizer.tokenize(pure_word)
@@ -287,8 +289,23 @@ def load_local_stopwords(path):
         return []
 
 
+def is_number(s):
+    try:
+        float(s)
+        return True
+    except ValueError:
+        pass
+    try:
+        import unicodedata
+        unicodedata.numeric(s)
+        return True
+    except (TypeError, ValueError):
+        pass
+    return False
+
+
 def cape_perturbation(sentence, model_name="bert-base-uncased",
-                             lambda_L=0.5, lambda_D=1.0, num_buckets=50):
+                      lambda_L=0.5, lambda_D=1.0, num_buckets=50):
     cape = CAPE(
         model_name=model_name,
         lambda_L=lambda_L,
@@ -296,6 +313,4 @@ def cape_perturbation(sentence, model_name="bert-base-uncased",
         num_buckets=num_buckets,
         epsilon=args.eps
     )
-    texts = sentence.split()
-    perturbed_texts = [cape.perturb_text(text) for text in texts]
-    return " ".join(perturbed_texts)
+    return cape.perturb_text(sentence)

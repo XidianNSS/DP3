@@ -57,10 +57,10 @@ if __name__ == "__main__":
     with open('./inferdpt/data/sensitivity_of_embeddings.json', 'r') as f:
         sen_emb = np.array(json.load(f))
 
-    with open(f"./data/{args.dataset}.jsonl", 'r', encoding='utf-8') as f:
+    with open(f"./data/{args.dataset}(GR_MR).jsonl", 'r', encoding='utf-8') as f:
         total_lines = sum(1 for _ in f)
 
-    with open(f"./data/{args.dataset}.jsonl", 'r', encoding='utf-8') as f:
+    with open(f"./data/{args.dataset}(GR_MR).jsonl", 'r', encoding='utf-8') as f:
         for line in tqdm(f, total=total_lines, desc="处理数据"):
             data = json.loads(line)
             run_dialogue_test(data, token_to_vector_dict, sorted_cl100_emb, sen_emb, args.eps, result_dict)
