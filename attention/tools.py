@@ -1,6 +1,7 @@
 from typing import Dict
 from query_model import *
 from utils import *
+from attack import *
 
 parser = get_parser()
 args = parser.parse_args()
@@ -20,7 +21,7 @@ def accuracy_count(result_dict):
     return
 
 
-def run_dialogue_test(data: Dict, result_dict):
+def run_dialogue_test(data: Dict, result_dict, bert_result_list, knn_result_list):
     history = data["history"]
     round = data["round"]
     idx = data["id"]
@@ -33,10 +34,15 @@ def run_dialogue_test(data: Dict, result_dict):
         # 当前轮次问询
         current_query = history[i]["user"]
         correct_answer = history[i]["bot"]
-        # 之前的轮次的上下文
+        # 之前的轮次的上下文，提示词里没用到
         context_history = history[:i]
 
-        protected_query, query_table = generate_perturbed_sentence(current_query, history_sentence, args.alpha_t, args.eps, query_table)
+        protected_query, query_table = generate_perturbed_sentence(current_query, history_sentence, args.alpha_t,
+                                                                   args.eps, query_table)
+        # bert攻击和攻击下的得分统计
+        f1_score = bert_embedding_attack(current_query, protected_query)
+        bert_result_list.append(f1_score)
+
         history_sentence = history_sentence + " " + current_query
 
         print(protected_query)
@@ -45,5 +51,8 @@ def run_dialogue_test(data: Dict, result_dict):
                                            context_history, task)
         list_count.append(result)
 
-    print(list_count)
+    # 统计knn攻击token数和成功数量
+    all_token, attack_token = knn_attack_dict(query_table)
+    knn_result_list.append((attack_token, all_token))
+
     result_dict[idx] = list_count

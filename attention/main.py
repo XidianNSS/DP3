@@ -33,6 +33,8 @@ logging.info(
     f"method:{args.method}, dataset:{args.dataset}, epsilon:{args.eps}, num_buckets:{args.num_buckets}, alpha_t:{args.alpha_t}")
 
 global result_dict
+global bert_result_list
+global knn_result_list
 if __name__ == "__main__":
     random.seed(args.seed)
     np.random.seed(args.seed)
@@ -47,6 +49,6 @@ if __name__ == "__main__":
     with open(f"./data/{args.dataset}(GR_MR).jsonl", 'r', encoding='utf-8') as f:
         for line in tqdm.tqdm(f, total=total_lines, desc="处理数据"):
             data = json.loads(line)
-            run_dialogue_test(data, result_dict)
+            run_dialogue_test(data, result_dict, bert_result_list, knn_result_list)
 
     accuracy_count(result_dict)
