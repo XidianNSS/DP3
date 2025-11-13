@@ -10,7 +10,8 @@ with open("./embeddings/cl100_embeddings.json", 'r', encoding='utf-8') as f:
         vocab[word] = torch.tensor(vec, dtype=torch.float32)
 all_vocab_words = list(vocab.keys())
 
-tokenizer = AutoTokenizer.from_pretrained("distilbert-base-uncased", cache_dir="./cache", local_files_only=True)
+tokenizer = AutoTokenizer.from_pretrained("distilbert-base-uncased", cache_dir="./cache", tokenize_parallel=False,
+                                          local_files_only=True)
 
 model = AutoModel.from_pretrained("distilbert-base-uncased", cache_dir="./cache", output_attentions=True,
                                   local_files_only=True)

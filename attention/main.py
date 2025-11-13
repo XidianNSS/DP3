@@ -1,6 +1,6 @@
 import datetime
 import torch
-from tqdm import tqdm
+import tqdm
 import random
 import numpy as np
 import os
@@ -30,7 +30,7 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 
 logging.info(f"-------------参数配置--------------------")
 logging.info(
-    f" method:{args.method}, dataset:{args.dataset}, epsilon:{args.eps}")
+    f"method:{args.method}, dataset:{args.dataset}, epsilon:{args.eps}, num_buckets:{args.num_buckets}, alpha_t:{args.alpha_t}")
 
 global result_dict
 if __name__ == "__main__":
@@ -45,7 +45,7 @@ if __name__ == "__main__":
         total_lines = sum(1 for _ in f)
 
     with open(f"./data/{args.dataset}(GR_MR).jsonl", 'r', encoding='utf-8') as f:
-        for line in tqdm(f, total=total_lines, desc="处理数据"):
+        for line in tqdm.tqdm(f, total=total_lines, desc="处理数据"):
             data = json.loads(line)
             run_dialogue_test(data, result_dict)
 

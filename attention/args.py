@@ -15,5 +15,5 @@ def get_parser():
     parser.add_argument("--attack_top_k", type=int, default=10)
     parser.add_argument("--alpha_t", type=float, default=0.5)
     parser.add_argument("--embedding_type", type=str, default="cl100_embeddings")
-
+    parser.add_argument("--num_buckets", type=int, default=20)
     return parser

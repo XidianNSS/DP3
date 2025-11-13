@@ -4,6 +4,9 @@ import string
 import unicodedata
 from transformers import AutoTokenizer, AutoModel, AutoModelForMaskedLM
 from args import *
+from global_config import (
+    tokenizers, model
+)
 
 parser = get_parser()
 args = parser.parse_args()
@@ -20,10 +23,9 @@ class CAPE:
                  ):
         """初始化CAPE机制"""
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        self.tokenizer = AutoTokenizer.from_pretrained(model_name, cache_dir="./cache", tokenize_parallel=False)
-        self.model = AutoModelForMaskedLM.from_pretrained(model_name, cache_dir="./cache")
+        self.tokenizer = tokenizers
+        self.model = model
         self.model.to(self.device)
-        self.model.eval()
 
         self.vocab_size = len(self.tokenizer)
         self.lambda_L = lambda_L

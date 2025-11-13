@@ -28,6 +28,7 @@ def run_dialogue_test(data: Dict, result_dict):
     list_count = []
     chat_history = init_chat()
     query_table = {}
+    history_sentence = ""
     for i in range(round):
         # 当前轮次问询
         current_query = history[i]["user"]
@@ -35,13 +36,14 @@ def run_dialogue_test(data: Dict, result_dict):
         # 之前的轮次的上下文
         context_history = history[:i]
 
-        protected_query, query_table = generate_perturbed_sentence(current_query, args.alpha_t, args.eps, query_table)
+        protected_query, query_table = generate_perturbed_sentence(current_query, history_sentence, args.alpha_t, args.eps, query_table)
+        history_sentence = history_sentence + " " + current_query
 
         print(protected_query)
         print(query_table)
-
         chat_history, result = query_model(protected_query, current_query, correct_answer, chat_history,
                                            context_history, task)
         list_count.append(result)
+
     print(list_count)
     result_dict[idx] = list_count
