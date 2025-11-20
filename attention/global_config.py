@@ -5,6 +5,10 @@ import json
 import string
 import numpy as np
 from rouge import Rouge
+from args import *
+
+parser = get_parser()
+args = parser.parse_args()
 
 # token替换时的全局词表和模型加载
 vocab = {}
@@ -20,7 +24,7 @@ tokenizer = AutoTokenizer.from_pretrained("distilbert-base-uncased", cache_dir="
 model = AutoModel.from_pretrained("distilbert-base-uncased", cache_dir="./cache", output_attentions=True,
                                   local_files_only=True)
 model.eval()
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+device = torch.device(f"cuda:{args.gpu}")
 model = model.to(device)
 
 
@@ -37,7 +41,7 @@ stop_words = load_local_stopwords("./nltk_data/corpora/stopwords/english")
 # Bert攻击时候Bert模型以及攻击类加载
 class BertMaskAttack:
     def __init__(self, model_name='bert-base-uncased', max_length=512):
-        self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+        self.device = torch.device(f"cuda:{args.gpu}")
         self.tokenizer = BertTokenizer.from_pretrained(model_name, unk_token='[UNK]', cache_dir="./cache",
                                                        local_files_only=True)
         self.model = BertForMaskedLM.from_pretrained(model_name, cache_dir="./cache", local_files_only=True).to(
@@ -133,7 +137,8 @@ class BertMaskAttack:
             return 0.0
 
         scores = self.rouge.get_scores(predicted_text, original_text)
-        return scores[0]['rouge-l']['f']
+        rouge_l_f1 = scores[0]['rouge-l']['f']
+        return round(rouge_l_f1, 4)
 
 
 attacker = BertMaskAttack()

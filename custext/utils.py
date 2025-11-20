@@ -4,11 +4,12 @@ import json
 import numpy as np
 from tqdm import trange
 import string
+from global_config import (
+    embeddings_tensor, idx2word, word2idx,
+)
 
 parser = get_parser()
 args = parser.parse_args()
-
-
 
 
 def load_local_stopwords(file_path):
@@ -30,43 +31,6 @@ def get_customized_mapping():
                 words = user_text.split()
                 unique_words.update(words)
     word_freq = list(unique_words)
-    embedding_path = f"./embeddings/{args.embedding_type}.txt"
-    embeddings = []
-    idx2word = []
-    word2idx = {}
-
-    print(f"Loading embeddings from {embedding_path}...")
-    with open(embedding_path, 'r', encoding='utf-8') as file:
-        for line in file:
-            parts = line.strip().split(" ")
-            if len(parts) < 301:
-                continue
-            word = parts[0]
-            try:
-                vector = list(map(float, parts[1:]))
-            except Exception as e:
-                print(f"Error loading vector for {word}: {e}")
-                continue
-
-            embeddings.append(vector)
-            idx2word.append(word)
-            word2idx[word] = len(embeddings) - 1
-
-    embeddings = np.array(embeddings, dtype=np.float32)
-    print(f"Loaded {len(embeddings)} embeddings of dimension {embeddings.shape[1]}")
-
-    # 设备配置
-    device = torch.device(args.device_id)
-    print(f"Using device: {device}")
-
-    # 转换为PyTorch张量并移至GPU
-    embeddings_tensor = torch.tensor(embeddings, device=device, dtype=torch.float32)
-
-    # 标准化词向量（如果不是GloVe）
-    if args.embedding_type != "glove.840B.300d":
-        norm = torch.norm(embeddings_tensor, dim=1, keepdim=True)
-        embeddings_tensor = embeddings_tensor / norm
-        print("Embeddings normalized.")
 
     # 初始化映射表
     word_hash = dict()  # 使用普通字典提高性能
@@ -114,7 +78,7 @@ def get_customized_mapping():
                 else:
                     sim_scores = [0.5] * len(sim_scores)
 
-            sim_tensor = torch.tensor(sim_scores, device=device, dtype=torch.float32)
+            sim_tensor = torch.tensor(sim_scores, device=torch.device(f"cuda:{args.gpu}"), dtype=torch.float32)
 
             tmp = torch.exp(args.eps * sim_tensor / 2).cpu().numpy().astype(np.float64)  # 转高精度NumPy数组
             norm = tmp.sum()
@@ -167,7 +131,7 @@ def is_number(s):
     return False
 
 
-def generate_new_sentence_custext(sentence, sim_word_dict, p_dict, save_stop_words):
+def generate_new_sentence_custext(sentence, sim_word_dict, p_dict, save_stop_words, query_list):
     punct = list(string.punctuation)
     stop_words = load_local_stopwords("./nltk_data/corpora/stopwords/english")
 
@@ -189,5 +153,7 @@ def generate_new_sentence_custext(sentence, sim_word_dict, p_dict, save_stop_wor
             p = p_dict[word]
             new_word = np.random.choice(sim_word_dict[word], 1, p=p)[0]
             new_record.append(new_word)
+            query_list.append((word, new_word))
+
     # 返回字符串形式
-    return " ".join(new_record)
+    return " ".join(new_record), query_list

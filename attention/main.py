@@ -1,6 +1,7 @@
 import datetime
 import torch
 import tqdm
+from tqdm import tqdm
 import random
 import numpy as np
 import os
@@ -42,6 +43,8 @@ if __name__ == "__main__":
     torch.cuda.manual_seed(args.seed)
 
     result_dict = {}
+    bert_result_list = []
+    knn_result_list = []
 
     with open(f"./data/{args.dataset}(GR_MR).jsonl", 'r', encoding='utf-8') as f:
         total_lines = sum(1 for _ in f)
@@ -51,4 +54,6 @@ if __name__ == "__main__":
             data = json.loads(line)
             run_dialogue_test(data, result_dict, bert_result_list, knn_result_list)
 
+    bert_accuracy(bert_result_list)
+    knn_accuracy(knn_result_list)
     accuracy_count(result_dict)

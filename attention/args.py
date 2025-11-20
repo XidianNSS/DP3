@@ -16,4 +16,5 @@ def get_parser():
     parser.add_argument("--alpha_t", type=float, default=0.5)
     parser.add_argument("--embedding_type", type=str, default="cl100_embeddings")
     parser.add_argument("--num_buckets", type=int, default=20)
+    parser.add_argument("--gpu", type=int, default=0)
     return parser

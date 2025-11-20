@@ -42,5 +42,6 @@ def get_parser():
     parser.add_argument("--sensitive_word_percentage", type=float, default=0.5,
                         help="SanText+: how many words are treated as sensitive")
     parser.add_argument("--threads", type=int, default=8, help="number of processors")
+    parser.add_argument("--gpu", type=int, default=0)
 
     return parser

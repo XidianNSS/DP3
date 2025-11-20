@@ -119,7 +119,6 @@ def utility_function(sentence: str, target_idx: int, x: str, y: str, alpha_t: fl
 
 
 def bucket_sampling(utility_scores, epsilon, num_buckets):
-    # Step 1: 提取效用值与候选项
 
     tokens = list(utility_scores.keys())
     utilities = np.array(list(utility_scores.values()), dtype=float)

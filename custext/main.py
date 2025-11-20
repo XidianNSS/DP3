@@ -26,6 +26,8 @@ logging.info(
     f"method:{args.method}, dataset:{args.dataset}, epsilon:{args.eps}, top_k:{args.top_k}, save_stop_words:{args.save_stop_words}")
 
 global result_dict
+global bert_result_list
+global knn_result_list
 if __name__ == "__main__":
     random.seed(args.seed)
     np.random.seed(args.seed)
@@ -33,6 +35,8 @@ if __name__ == "__main__":
     torch.cuda.manual_seed(args.seed)
 
     result_dict = {}
+    bert_result_list = []
+    knn_result_list = []
 
     # 先为每个词做近义词映射
     if os.path.exists(
@@ -54,6 +58,7 @@ if __name__ == "__main__":
     with open(f"./data/{args.dataset}(GR_MR).jsonl", 'r', encoding='utf-8') as f:
         for line in tqdm(f, total=total_lines, desc="处理数据"):
             data = json.loads(line)
-            run_dialogue_test(data, sim_word_dict, p_dict, result_dict)
-
+            run_dialogue_test(data, sim_word_dict, p_dict, result_dict, bert_result_list, knn_result_list)
+    bert_accuracy(bert_result_list)
+    knn_accuracy(knn_result_list)
     accuracy_count(result_dict)

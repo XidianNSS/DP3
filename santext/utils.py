@@ -39,36 +39,40 @@ def SanText_plus_init(prob_matrix_init, word2id_init, sword2id_init, all_words_i
     tokenizer = tokenizer_init
 
 
-def SanText_plus(doc):
-    new_doc = []
-    for word in doc:
+def SanText_plus(doc, query_list):
+    new_doc_tokens = []
+    for idx, word in enumerate(doc):
         if word in word2id:
-            # In-vocab
             if word in sword2id:
-                # Sensitive Words
                 index = word2id[word]
                 sampling_prob = prob_matrix[index]
                 sampling_index = np.random.choice(len(sampling_prob), 1, p=sampling_prob)
-                new_doc.append(id2sword[sampling_index[0]])
+                perturbed_word = id2sword[sampling_index[0]]
+                new_doc_tokens.append(perturbed_word)
+                query_list.append((word, perturbed_word))
             else:
-                # Non-sensitive words
+
                 flip_p = random.random()
                 if flip_p <= p:
-                    # sample a word from Vs based on prob matrix
+
                     index = word2id[word]
                     sampling_prob = prob_matrix[index]
                     sampling_index = np.random.choice(len(sampling_prob), 1, p=sampling_prob)
-                    new_doc.append(id2sword[sampling_index[0]])
+                    perturbed_word = id2sword[sampling_index[0]]
+                    new_doc_tokens.append(perturbed_word)
+
+                    query_list.append((word, perturbed_word))
                 else:
-                    # keep as the original
-                    new_doc.append(word)
+
+                    new_doc_tokens.append(word)
         else:
-            # Out-of-Vocab words
             sampling_prob = 1 / len(all_words) * np.ones(len(all_words), )
             sampling_index = np.random.choice(len(sampling_prob), 1, p=sampling_prob)
-            new_doc.append(all_words[sampling_index[0]])
+            perturbed_word = all_words[sampling_index[0]]
+            new_doc_tokens.append(perturbed_word)
+            query_list.append((word, perturbed_word))
 
-    new_doc = " ".join(new_doc)
+    new_doc = " ".join(new_doc_tokens)
     return new_doc
 
 
@@ -111,7 +115,7 @@ def is_number(s):
     return False
 
 
-def generate_new_sentence(sentence: str, contents) -> str:
+def generate_new_sentence(sentence: str, contents, query_list):
     if args.method == "SanText":
         args.sensitive_word_percentage = 1.0
     tokenizer = English()
@@ -125,11 +129,6 @@ def generate_new_sentence(sentence: str, contents) -> str:
 
     filtered_words = [word for word in vocab if not is_filtered(word)]
 
-    # sensitive_word_count = int(args.sensitive_word_percentage * len(vocab))
-    # words = [key for key, _ in vocab.most_common()]
-    # sensitive_words = words[-sensitive_word_count - 1:]
-    #
-    # sensitive_words2id = {word: k for k, word in enumerate(sensitive_words)}
     sorted_filtered_words = [word for word, _ in sorted(
         [(w, vocab[w]) for w in filtered_words],
         key=lambda x: x[1],
@@ -176,6 +175,6 @@ def generate_new_sentence(sentence: str, contents) -> str:
 
     SanText_plus_init(prob_matrix, word2id, sword2id, sorted_filtered_words, args.p, tokenizer)
 
-    new_sentence = SanText_plus(doc)
+    new_sentence = SanText_plus(doc, query_list)
 
     return new_sentence

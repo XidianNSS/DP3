@@ -177,7 +177,7 @@ def is_number(s):
     return False
 
 
-def perturb_sentence(sentence, epsilon, token_to_vector_dict, sorted_distance_data, delta_f_new):
+def perturb_sentence(sentence, epsilon, token_to_vector_dict, sorted_distance_data, delta_f_new, query_list):
     enc = tiktoken.encoding_for_model('gpt-4')
     tokens_b = enc.encode(sentence)
     tokens = [(enc.decode_single_token_bytes(t)).decode('Latin-1') for t in tokens_b]
@@ -235,10 +235,12 @@ def perturb_sentence(sentence, epsilon, token_to_vector_dict, sorted_distance_da
         # 恢复空格前缀（保持原逻辑）
         if origin_token[0] == ' ':
             new_tokens.append(' ' + selected_token)
+            query_list.append((processed_token, str(selected_token)))
         else:
             new_tokens.append(selected_token)
+            query_list.append((processed_token, str(selected_token)))
 
-    return ' '.join(new_tokens)
+    return ' '.join(new_tokens), query_list
 
 
 def add_laplace_noise_to_vector2(vector, epsilon, delta_f_new=None):

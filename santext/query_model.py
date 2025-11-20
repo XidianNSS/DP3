@@ -80,7 +80,7 @@ def test_model(user_input, model, temperature=1.0):
         response = client2.chat.completions.create(
             model=model,
             messages=[
-                {"role": "system", "content": "你是一个 helpful 的助手。"},
+                {"role": "system", "content": "you are a helpful assistant."},
                 {"role": "user", "content": user_input}
             ],
             temperature=temperature,

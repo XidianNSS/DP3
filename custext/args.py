@@ -18,5 +18,6 @@ def get_parser():
     parser.add_argument("--mapping_strategy", type=str, default="aggressive")
     parser.add_argument("--privatization_strategy", type=str, default="s1")
     parser.add_argument("--save_stop_words", type=bool, default=False)
+    parser.add_argument("--gpu", type=int, default=0)
 
     return parser

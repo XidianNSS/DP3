@@ -181,7 +181,7 @@ class CAPE:
         except Exception:
             return False
 
-    def perturb_text(self, text: str) -> str:
+    def perturb_text(self, text: str, query_list):
         # 1. 对整个句子进行分词，获取完整子词列表
         full_sentence_tokens = self.tokenizer.tokenize(text)
 
@@ -253,10 +253,11 @@ class CAPE:
                 if (perturbed_id != self.tokenizer.unk_token_id and
                         not self._is_special_token(perturbed_id)):
                     perturbed_tokens[absolute_pos] = perturbed_token
+                    query_list.append((current_token, perturbed_token))
 
         # 4. 将扰动后的子词列表转换回文本
         if self.tokenizer.is_fast:
-            return self.tokenizer.convert_tokens_to_string(perturbed_tokens)
+            perturbed_text = self.tokenizer.convert_tokens_to_string(perturbed_tokens)
         else:
             combined = []
             for token in perturbed_tokens:
@@ -267,7 +268,8 @@ class CAPE:
                         combined.append(token[2:])
                 else:
                     combined.append(token)
-            return ' '.join(combined)
+            perturbed_text = ' '.join(combined)
+        return perturbed_text, query_list
 
     def _is_special_token(self, token_id: int) -> bool:
         token = self.tokenizer.convert_ids_to_tokens([token_id])[0]
@@ -306,7 +308,7 @@ def is_number(s):
     return False
 
 
-def cape_perturbation(sentence, model_name="bert-base-uncased",
+def cape_perturbation(sentence, query_list, model_name="bert-base-uncased",
                       lambda_L=0.5, lambda_D=1.0, num_buckets=50):
     cape = CAPE(
         model_name=model_name,
@@ -315,4 +317,5 @@ def cape_perturbation(sentence, model_name="bert-base-uncased",
         num_buckets=num_buckets,
         epsilon=args.eps
     )
-    return cape.perturb_text(sentence)
+    protected_query, query_list = cape.perturb_text(sentence, query_list)
+    return protected_query, query_list

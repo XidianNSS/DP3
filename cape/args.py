@@ -14,5 +14,5 @@ def get_parser():
     # 个性化设置
     parser.add_argument("--attack_top_k", type=int, default=10)
     parser.add_argument("--embedding_type", type=str, default="Bert")
-
+    parser.add_argument("--gpu", type=int, default=0)
     return parser

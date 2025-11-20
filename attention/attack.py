@@ -1,37 +1,7 @@
-import os
-import random
-import pandas as pd
-import numpy as np
-from sklearn.metrics.pairwise import euclidean_distances
-
-import torch
-import torch.nn as nn
-import torch.optim as optim
-from torch.utils.data import Dataset, DataLoader
-
-from tqdm import tqdm, trange
-from collections import Counter, defaultdict
-import json
-import string
-import nltk
-# from nltk.corpus import stopwords
-from nltk.tokenize import word_tokenize
-import torch.nn.functional as F
-import re
-from scipy.spatial.distance import cosine
-from torch.nn.functional import cosine_similarity
-
-import warnings
 from args import *
-from transformers import BertTokenizer, BertForSequenceClassification, AutoTokenizer, GPT2LMHeadModel, GPT2Tokenizer, \
-    AutoModel
-from torch.utils.data import DataLoader, Dataset, SubsetRandomSampler
 
-import datetime
-import logging
-from datasets import load_dataset
 import torch
-from transformers import BertTokenizer, BertForMaskedLM
+
 from global_config import (
     attacker, punct, stop_words,
     embeddings_tensor, idx2word, word2idx
@@ -86,7 +56,7 @@ def knn_attack_dict(token_map):
     all_token = 0
     attack_token = 0
 
-    for i in trange(0, len(valid_token_pairs), batch_size, desc="KNN攻击评估"):
+    for i in range(0, len(valid_token_pairs), batch_size):
         # 取当前批次的token对
         batch_pairs = valid_token_pairs[i:i + batch_size]
         origin_words_batch, sub_words_batch = zip(*batch_pairs)
@@ -104,6 +74,4 @@ def knn_attack_dict(token_map):
                 attack_token += 1
             all_token += 1
 
-    if all_token > 0:
-        print(f"攻击成功率：{attack_token / all_token:.4f}")
     return all_token, attack_token
