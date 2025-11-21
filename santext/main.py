@@ -63,4 +63,4 @@ if __name__ == "__main__":
             run_dialogue_test(data, result_dict, contents,bert_result_list, knn_result_list)
     bert_accuracy(bert_result_list)
     knn_accuracy(knn_result_list)
-    accuracy_count(result_dict)
+    # accuracy_count(result_dict)

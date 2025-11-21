@@ -119,8 +119,10 @@ class BertMaskAttack:
 
     def evaluate_attack(self, original_text, predicted_text):
         """使用Rouge-L F1分数评估攻击效果"""
-        if predicted_text is None:
-            return 0.0
+        if not predicted_text or predicted_text.strip() == "":
+            return None
+        if not original_text or original_text.strip() == "":
+            return None
 
         scores = self.rouge.get_scores(predicted_text, original_text)
         rouge_l_f1 = scores[0]['rouge-l']['f']

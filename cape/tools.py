@@ -70,7 +70,9 @@ def run_dialogue_test(data: Dict, result_dict, bert_result_list, knn_result_list
         protected_query, query_list = cape_perturbation(current_query, query_list=query_list)
 
         f1_score = bert_embedding_attack(current_query, protected_query)
-        bert_result_list.append(f1_score)
+
+        if f1_score is not None:
+            bert_result_list.append(f1_score)
 
         chat_history, result = query_model(protected_query, current_query, correct_answer, chat_history,
                                            context_history, task)

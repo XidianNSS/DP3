@@ -31,9 +31,12 @@ def bert_embedding_attack(origin_sentence, sub_sentence):
     origin_text = origin_sentence
 
     predicted_text, original_text, attack_rate = attacker.run_attack(origin_text, perturbed_text)
-    rouge_l_f1 = attacker.evaluate_attack(original_text, predicted_text)
-
-    return rouge_l_f1
+    try:
+        rouge_l_f1 = attacker.evaluate_attack(original_text, predicted_text)
+        return rouge_l_f1
+    except Exception as e:
+        print(e)
+        return None
 
 
 def knn_attack_dict(token_map):
