@@ -40,6 +40,16 @@ def GR_AND_MR_prompt(protected_query) -> str:
     """
 
 
+def CHARP_prompt(protected_query, knowledge) -> str:
+    return f""""
+    Answer the question based on the provided knowledge. 
+    If the knowledge allows for a definitive conclusion, give a final conclusive sentence.
+    If the knowledge does not provide a definitive answer, give a final analytical conclusion.
+    Knowledge: {knowledge}
+    Question: {protected_query}
+    """
+
+
 def make_test_prompt(current_query, correct_answer, context_history, query_response) -> str:
     return f"""
     You are a semantic consistency evaluation expert. 
@@ -101,6 +111,9 @@ def query_model(protected_query, current_query, correct_answer, chat_history, co
     query_prompt = ""
     if task == "GR" or task == "MR":
         query_prompt = GR_AND_MR_prompt(protected_query)
+
+    if task == "charp":
+        query_prompt = CHARP_prompt(protected_query, context_history)
 
     chat_history, query_response = query_model_with_history(chat_history, query_prompt, enquiry_name)
 

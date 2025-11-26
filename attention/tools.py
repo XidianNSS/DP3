@@ -83,3 +83,45 @@ def run_dialogue_test(data: Dict, result_dict, bert_result_list, knn_result_list
     knn_result_list.append((attack_token, all_token))
 
     result_dict[idx] = list_count
+
+
+def run_charp_test(data: Dict, result_dict, bert_result_list, knn_result_list):
+    history = data["history"]
+    round = data["round"]
+    idx = data["row_idx"]
+    question = data["question"]
+    response = data["response"]
+    knowledge = data["knowledge"]
+    task = data["task"]
+    list_count = []
+    chat_history = init_chat()
+    query_table = {}
+    history_sentence = ""
+    for i in range(round):
+        # 当前轮次问询
+        current_query = history[i]["user"]
+        correct_answer = history[i]["bot"]
+        # 之前的轮次的上下文，提示词里没用到
+        # context_history = history[:i]
+
+        protected_query, query_table = generate_perturbed_sentence(current_query, history_sentence, args.alpha_t,
+                                                                   args.eps, query_table)
+        chat_history.append({"role": "user", "content": protected_query})
+        chat_history.append({"role": "assistant", "content": correct_answer})
+
+        history_sentence = history_sentence + " " + current_query
+
+    protected_query, query_table = generate_perturbed_sentence(question, history_sentence, args.alpha_t,
+                                                               args.eps, query_table)
+    chat_history, result = query_model(protected_query, question, response, chat_history, knowledge, task)
+
+    f1_score = bert_embedding_attack(question, protected_query)
+    bert_result_list.append(f1_score)
+
+    list_count.append(result)
+    print(result)
+    # 统计knn攻击token数和成功数量
+    all_token, attack_token = knn_attack_dict(query_table)
+    knn_result_list.append((attack_token, all_token))
+
+    result_dict[idx] = list_count

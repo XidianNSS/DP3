@@ -18,19 +18,36 @@ def load_local_stopwords(file_path):
 
 
 def get_customized_mapping():
-    unique_words = set()
-    with open(f"./data/{args.dataset}(GR_MR).jsonl", 'r', encoding='utf-8') as f:
-        for line in f:
-            data = json.loads(line.strip())
-            history = data.get('history', [])
-            for item in history:
-                user_text = item.get('user', '').strip()
-                if not user_text:
-                    continue
-                # cleaned_text = re.sub(r'[^\w\s]', '', user_text).lower()
-                words = user_text.split()
-                unique_words.update(words)
-    word_freq = list(unique_words)
+    if args.dataset == "mt-bench-101":
+        unique_words = set()
+        with open(f"./data/{args.dataset}(GR_MR).jsonl", 'r', encoding='utf-8') as f:
+            for line in f:
+                data = json.loads(line.strip())
+                history = data.get('history', [])
+                for item in history:
+                    user_text = item.get('user', '').strip()
+                    if not user_text:
+                        continue
+                    # cleaned_text = re.sub(r'[^\w\s]', '', user_text).lower()
+                    words = user_text.split()
+                    unique_words.update(words)
+        word_freq = list(unique_words)
+
+    if args.dataset == "charp":
+        unique_words = set()
+        with open(f"./data/charp_new.jsonl", 'r', encoding='utf-8') as f:
+            for line in f:
+                data = json.loads(line.strip())
+                history = data.get('history', [])
+                history.append({"user": data['question']})
+                for item in history:
+                    user_text = item.get('user', '').strip()
+                    if not user_text:
+                        continue
+                    # cleaned_text = re.sub(r'[^\w\s]', '', user_text).lower()
+                    words = user_text.split()
+                    unique_words.update(words)
+        word_freq = list(unique_words)
 
     # 初始化映射表
     word_hash = dict()  # 使用普通字典提高性能
@@ -95,21 +112,21 @@ def get_customized_mapping():
     os.makedirs(f"./custext/sim_word_dict", exist_ok=True)
 
     try:
-        with open(f"./custext/p_dict/eps_{args.eps}_top_{args.top_k}.txt",
+        with open(f"./custext/p_dict/{args.dataset}_eps_{args.eps}_top_{args.top_k}.txt",
                   'w') as f:
             json.dump(p_dict, f, ensure_ascii=False, indent=4)
         print(
-            f"Probability dictionary saved to p_dict/eps_{args.eps}_top_{args.top_k}.txt")
+            f"Probability dictionary saved to p_dict/{args.dataset}_eps_{args.eps}_top_{args.top_k}.txt")
     except Exception as e:
         print(f"Failed to save p_dict: {e}")
 
     try:
         with open(
-                f"./custext/sim_word_dict/eps_{args.eps}_top_{args.top_k}.txt",
+                f"./custext/sim_word_dict/{args.dataset}_eps_{args.eps}_top_{args.top_k}.txt",
                 'w') as f:
             json.dump(sim_word_dict, f, ensure_ascii=False, indent=4)
         print(
-            f"Similar word dictionary saved to sim_word_dict/eps_{args.eps}_top_{args.top_k}.txt")
+            f"Similar word dictionary saved to sim_word_dict/{args.dataset}_eps_{args.eps}_top_{args.top_k}.txt")
     except Exception as e:
         print(f"Failed to save sim_word_dict: {e}")
 
