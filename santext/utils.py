@@ -169,12 +169,16 @@ def generate_new_sentence(sentence: str, contents, query_list):
     all_word_embed = np.array(all_word_embed, dtype='f')
     sensitive_word_embed = np.array(sensitive_word_embed, dtype='f')
 
-    prob_matrix = cal_probability(all_word_embed, sensitive_word_embed, args.eps)
+    try:
+        prob_matrix = cal_probability(all_word_embed, sensitive_word_embed, args.eps)
 
-    doc = [token.text for token in tokenizer(sentence)]
+        doc = [token.text for token in tokenizer(sentence)]
 
-    SanText_plus_init(prob_matrix, word2id, sword2id, sorted_filtered_words, args.p, tokenizer)
+        SanText_plus_init(prob_matrix, word2id, sword2id, sorted_filtered_words, args.p, tokenizer)
 
-    new_sentence = SanText_plus(doc, query_list)
+        new_sentence = SanText_plus(doc, query_list)
 
-    return new_sentence
+        return new_sentence
+    except Exception as e:
+        logging.warning(f"ValueError occurred: {str(e)}, using original sentence")
+        return sentence

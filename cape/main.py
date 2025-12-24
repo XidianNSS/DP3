@@ -41,16 +41,26 @@ if __name__ == "__main__":
     torch.manual_seed(args.seed)
     torch.cuda.manual_seed(args.seed)
     result_dict = {}
-    bert_result_list = []
-    knn_result_list = []
+    bert_result_list = {}
+    knn_result_list = {}
 
-    with open(f"./data/{args.dataset}(GR_MR).jsonl", 'r', encoding='utf-8') as f:
-        total_lines = sum(1 for _ in f)
+    if args.dataset == "mt-bench-101":
+        with open(f"./data/{args.dataset}(GR_MR).jsonl", 'r', encoding='utf-8') as f:
+            total_lines = sum(1 for _ in f)
 
-    with open(f"./data/{args.dataset}(GR_MR).jsonl", 'r', encoding='utf-8') as f:
-        for line in tqdm(f, total=total_lines, desc="处理数据"):
-            data = json.loads(line)
-            run_dialogue_test(data, result_dict,bert_result_list, knn_result_list)
+        with open(f"./data/{args.dataset}(GR_MR).jsonl", 'r', encoding='utf-8') as f:
+            for line in tqdm(f, total=total_lines, desc="处理数据"):
+                data = json.loads(line)
+                run_dialogue_test(data, result_dict,bert_result_list, knn_result_list)
+
+    if args.dataset == "charp":
+        with open(f"./data/charp_new.jsonl", 'r', encoding='utf-8') as f:
+            total_lines = sum(1 for _ in f)
+
+        with open(f"./data/charp_new.jsonl", 'r', encoding='utf-8') as f:
+            for line in tqdm(f, total=total_lines, desc="处理数据"):
+                data = json.loads(line)
+                run_charp_test(data, result_dict,bert_result_list, knn_result_list)
 
     bert_accuracy(bert_result_list)
     knn_accuracy(knn_result_list)

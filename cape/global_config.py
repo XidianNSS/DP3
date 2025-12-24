@@ -11,11 +11,12 @@ from args import *
 parser = get_parser()
 args = parser.parse_args()
 
-tokenizers = AutoTokenizer.from_pretrained("bert-base-uncased", cache_dir="./cache", tokenize_parallel=False, local_files_only=True)
+tokenizers = AutoTokenizer.from_pretrained("bert-base-uncased", cache_dir="./cache", local_files_only=True)
 model = AutoModelForMaskedLM.from_pretrained("bert-base-uncased", cache_dir="./cache", local_files_only=True)
 model.eval()
 
 device = torch.device(f"cuda:{args.gpu}")
+
 
 # 停顿词和标点符号全局加载
 def load_local_stopwords(file_path):

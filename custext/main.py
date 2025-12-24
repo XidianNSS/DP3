@@ -35,8 +35,8 @@ if __name__ == "__main__":
     torch.cuda.manual_seed(args.seed)
 
     result_dict = {}
-    bert_result_list = []
-    knn_result_list = []
+    bert_result_list = {}
+    knn_result_list = {}
 
     # 先为每个词做近义词映射
     if os.path.exists(
